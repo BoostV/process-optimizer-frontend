@@ -91,7 +91,6 @@ const scoreVariableSchema = z.object({
   label: z.string(),
   description: z.string(),
   enabled: z.boolean(),
-  // true: higher is better. false: lower is better.
   maximize: z.boolean(),
   scoreFunction: scoreFunctionSchema.optional(),
 })
