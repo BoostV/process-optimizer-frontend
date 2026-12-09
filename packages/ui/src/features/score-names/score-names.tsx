@@ -48,11 +48,6 @@ const defaultTexts: ScoreNamesTexts = {
 export type ScoreNamesProps = {
   id?: string
   scores: ScoreNameRow[]
-  // 'card': a titled card showing the scores read-only; Edit switches to
-  //   editing, Save reports the result through onSave, Cancel discards it.
-  // 'bare': no card and no buttons, always editable and controlled by
-  //   `scores`; every change is reported through onChange. For embedding in
-  //   a form such as a "create project" dialog.
   variant?: 'card' | 'bare'
   onSave?: (scores: ScoreNameRow[]) => void
   onChange?: (scores: ScoreNameRow[], valid: boolean) => void
