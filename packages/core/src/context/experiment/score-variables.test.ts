@@ -154,6 +154,35 @@ describe('updateScoreVariables', () => {
     })
   })
 
+  it('flipping a direction re-evaluates even when the request would not change', () => {
+    // No scored data and no stored model (e.g. evaluated by the in-browser
+    // engine, which returns pickled: ''): flipping the second score changes
+    // neither the data, xi nor extras.pickled, so the request hash alone would
+    // not trigger a re-evaluation — and the cleared suggestions would be gone.
+    const start = produce(evaluatedMulti(), draft => {
+      draft.experiment.dataPoints = []
+      draft.experiment.optimizerConfig.xi = 5
+      draft.experiment.results = {
+        id: 'r',
+        next: [[1], [2]],
+        plots: [],
+        pickled: '',
+        expectedMinimum: [],
+        extras: {},
+      }
+      draft.experiment.lastEvaluationHash = md5(
+        JSON.stringify(createFetchExperimentResultRequest(draft.experiment))
+      )
+      draft.experiment.changedSinceLastEvaluation = false
+    })
+    const next = rootReducer(start, {
+      type: 'updateScoreVariables',
+      payload: [{ name: 'cost', label: 'Cost', maximize: true }],
+    })
+    expect(next.experiment.results.next).toEqual([])
+    expect(next.experiment.changedSinceLastEvaluation).toBe(true)
+  })
+
   it('a name-only change keeps the stored results', () => {
     const start = produce(evaluatedMulti(), draft => {
       draft.experiment.results.pickled = 'abc'

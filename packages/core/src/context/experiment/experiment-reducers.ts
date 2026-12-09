@@ -605,6 +605,11 @@ const experimentReducerInner = produce(
             pickled: '',
             expectedMinimum: [],
           }
+          // Force a re-evaluation. The request hash alone does not always
+          // change: with no scored data and no stored model (pickled: ''),
+          // flipping a non-first score leaves data, xi and extras untouched,
+          // and the cleared suggestions would never be regenerated.
+          state.lastEvaluationHash = 'never-calculated'
         }
         break
       }
