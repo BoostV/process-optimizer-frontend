@@ -48,14 +48,16 @@ export const resolveSelectedIndex = (
 
 type ObjectiveScore = Pick<ScoreVariableType, 'name' | 'maximize'>
 
-// Prepare one objective's 1D plots for display.
-// - A maximized score is minimized as its negation, so its json plots come
-//   back negated: flip them back to display units. A minimized score is shown
-//   as returned.
-// - Pin every plot of the objective to one shared scale so the per-factor Y
-//   axes and the histogram X axis line up, and tag the plots with the
-//   objective so they are themed per objective. Scale and colour follow the
-//   score's slot (first/second score), not its direction or label.
+// Prepares one score's 1D plots for display:
+// - If the score is maximized, flip the sign of the plot values back.
+//   (The optimizer only minimizes, so maximized scores are sent negated
+//   and come back negated.)
+// - Give all of the score's plots the same scale, so the factor plots
+//   and the histogram line up.
+// - Tag each plot with the score name, so it gets that score's colour.
+//
+// Scale and colour depend on which score it is (quality or cost),
+// not on its direction or label.
 export const objectivePlotData = (
   plots: (string | OneDData)[],
   score: ObjectiveScore | undefined
