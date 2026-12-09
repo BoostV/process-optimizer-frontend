@@ -57,6 +57,9 @@ export function DataPointsSettings({
     [experiment.scoreVariables]
   )
   const activeScore = enabledScores[tabIndex]
+  // Only a maximized first score is a 0–5 rating that needs the scale hint.
+  const showScaleInfo =
+    activeScore?.name === scoreNames[0] && activeScore.maximize
 
   // Per-objective intent for what Save should do to existing data points.
   type BulkIntent = 'unchanged' | 'enable' | 'disable'
@@ -271,9 +274,9 @@ export function DataPointsSettings({
         <Box className={classes.tabContainers}>
           <Box
             className={classes.functionContainer}
-            sx={{ mt: activeScore?.name === scoreNames[0] ? 0 : 1 }}
+            sx={{ mt: showScaleInfo ? 0 : 1 }}
           >
-            {activeScore?.name === scoreNames[0] && activeScore.maximize && (
+            {showScaleInfo && (
               <InfoBox
                 text="Your function should map to the scale 0 - 5."
                 type="info"
