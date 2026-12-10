@@ -1,7 +1,6 @@
 import { ReactNode, useState } from 'react'
 import {
   Area,
-  Customized,
   Scatter,
   XAxis,
   YAxis,
@@ -9,6 +8,7 @@ import {
   Line,
   ReferenceLine,
   ZIndexLayer,
+  DefaultZIndexes,
 } from 'recharts'
 import { alpha, darken } from '@mui/material/styles'
 import {
@@ -26,6 +26,7 @@ import {
 import { makePointLabel } from './point-label'
 import { QualityUncertaintyBand } from './overlays/uncertainty-band'
 import { HoverOverlay } from './hover-overlay'
+import { axisTicks, dataAxisDomain } from '../axis-domain'
 import { useElementSize } from '../use-element-size'
 import { usePlotColors } from '../colors'
 
@@ -191,31 +192,18 @@ export default function ParetoFrontPlot({
   const xValues = fitToFront ? frontXValues : allXValues
   const yValues = fitToFront ? frontYValues : allYValues
 
-  // X (quality) is floored at 0, mirroring the cost axis: the quality
-  // uncertainty band can dip below 0 as a model artifact and surface a
-  // meaningless negative quality on the axis. Product decision: clamp at 0 for
-  // all objectives. Trade-off — for "maximize" objectives whose displayed
-  // quality is genuinely negative (e.g. the catapult "shoot far" sample), the
-  // sub-zero region is clipped.
-  const xMin = Math.max(0, Math.min(...xValues))
-  const xMax = Math.max(...xValues)
-  const xRange = xMax - xMin
-  const xPadding = xRange * 0.05
-
-  // Y (cost) keeps a 0 floor: cost is non-negative by nature, and the cost
-  // uncertainty band (front_cost - obj2_error) can dip below 0 as a model
-  // artifact — clamp so the axis never shows meaningless negative cost.
-  const yMin = Math.max(0, Math.min(...yValues))
-  const yMax = Math.max(...yValues)
-  const yRange = yMax - yMin
-  const yPadding = yRange * 0.02
-
-  const xDomainMin = Math.max(0, xMin - xPadding)
-  const xDomainMax = xMax + xPadding
-  const yDomainMin = Math.max(0, yMin - yPadding)
-  const yDomainMax = yMax + yPadding
-  const xDomain = [xDomainMin, xDomainMax]
-  const yDomain = [yDomainMin, yDomainMax]
+  // Both axes follow the data (front, data points and, unless fitToFront, the
+  // uncertainty bands) with a little padding — no 0 floor: a score can be
+  // maximized or minimized on any scale, and a band dipping below 0 is shown
+  // as the model's uncertainty rather than clipped.
+  const xDomain = dataAxisDomain(xValues) ?? [0, 1]
+  const yDomain = dataAxisDomain(yValues) ?? [0, 1]
+  const [xDomainMin, xDomainMax] = xDomain
+  const [yDomainMin, yDomainMax] = yDomain
+  // Recharts spaces ticks oddly inside a fixed domain (e.g. 0.25, 0.85, 1.45),
+  // so pass round ones.
+  const xTicks = axisTicks([xDomainMin, xDomainMax])
+  const yTicks = axisTicks([yDomainMin, yDomainMax])
 
   // Format axis values to 2 decimal places
   const formatTick = (value: number) => value.toFixed(2)
@@ -247,8 +235,10 @@ export default function ParetoFrontPlot({
               dataKey="x"
               tick={{ fontSize: 12 }}
               domain={xDomain}
-              // Always clip to the domain so the 0 floor in `xDomain` holds —
-              // same reasoning as the cost axis below.
+              ticks={xTicks}
+              interval={0}
+              // Keep the computed domain; with fitToFront the bands may run
+              // past it and are clipped.
               allowDataOverflow={true}
               tickFormatter={formatTick}
               label={{
@@ -260,12 +250,9 @@ export default function ParetoFrontPlot({
             <YAxis
               type="number"
               domain={yDomain}
-              // Always clip to the domain so the 0 floor in `yDomain` holds.
-              // With allowDataOverflow=false, Recharts auto-expands the axis to
-              // fit the cost uncertainty band, whose lower bound
-              // (cost - obj2_error) can dip below 0 — surfacing a meaningless
-              // negative cost (e.g. -0.04 on the cfps sample). yDomainMax still
-              // includes the band's upper bound, so only the sub-zero tail is cut.
+              ticks={yTicks}
+              interval={0}
+              // See the x-axis.
               allowDataOverflow={true}
               tick={{ fontSize: 12 }}
               tickFormatter={formatTick}
@@ -275,15 +262,15 @@ export default function ParetoFrontPlot({
                 position: 'insideLeft',
               }}
             />
-            {/* Uncertainty band — always shown */}
-            <Customized
-              component={() => (
-                <QualityUncertaintyBand
-                  xLowerBoundData={xLowerBoundData}
-                  xUpperBoundData={xUpperBoundData}
-                />
-              )}
-            />
+            {/* Quality uncertainty band — always shown. Rendered directly (Recharts
+                <Customized> is deprecated) on a layer just below Areas, so it
+                stays under the cost band, the front line and the points. */}
+            <ZIndexLayer zIndex={DefaultZIndexes.area - 1}>
+              <QualityUncertaintyBand
+                xLowerBoundData={xLowerBoundData}
+                xUpperBoundData={xUpperBoundData}
+              />
+            </ZIndexLayer>
             {/* Cost band is painted on top of the quality band, so it must be
                 translucent or it hides the quality band wherever cost is wider
                 (which swaps along the front — z-order alone can't fix it). Its
@@ -406,8 +393,8 @@ export default function ParetoFrontPlot({
             />
             {/*
             Render the hover overlay on a high zIndex layer so its transparent
-            interaction rect sits ON TOP of the data series. A plain <Customized>
-            renders at z≈0 — behind the uncertainty Area (z 100), Line (400) and
+            interaction rect sits ON TOP of the data series. Content outside a
+            layer renders at z≈0 — behind the uncertainty Area (z 100), Line (400) and
             its dots/Scatter (600) — so those painted series swallowed pointer
             events and hover only activated in the empty space above the front.
             The layer is also ABOVE the point-indicator labels (Recharts label

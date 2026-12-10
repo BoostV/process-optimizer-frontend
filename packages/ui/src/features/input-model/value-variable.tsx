@@ -128,7 +128,7 @@ export default function ValueVariable(props: ValueVariableProps) {
               control={control}
               fullWidth
               margin="dense"
-              label="Min"
+              label="Minimum"
               rules={{ ...validation.required, ...validation.mustBeNumber }}
             />
           </Box>
@@ -138,7 +138,7 @@ export default function ValueVariable(props: ValueVariableProps) {
               control={control}
               fullWidth
               margin="dense"
-              label="Max"
+              label="Maximum"
               rules={{ ...validation.required, ...validation.mustBeNumber }}
             />
           </Box>

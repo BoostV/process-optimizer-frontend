@@ -161,12 +161,20 @@ const parseCsvLine = (line: string, separator: string): string[] => {
 const reservedCsvHeaders = ['id', 'enabled', 'valid', 'description', 'note']
 
 /**
- * The CSV column header of each score variable: its label, so the file reads
- * like the UI. Falls back to the internal score name ('quality'/'cost') when
- * the label could not be told apart from another column: it is empty, equals a
- * factor name, a meta column, another score's internal name, or the header
- * already given to an earlier score. Comparison ignores case and surrounding
- * spaces. Import accepts either form, so older files keep working.
+ * Returns the CSV column header for each score variable.
+ *
+ * Each score uses its label as the header, so the CSV matches what the user
+ * sees in the UI. If the label would clash with another column, the score's
+ * internal name ('quality' or 'cost') is used instead. A label clashes when:
+ * - it is empty
+ * - it matches a factor name
+ * - it matches a meta column (id, enabled, valid, description, note)
+ * - it matches another score's internal name
+ * - it matches a header already used by an earlier score
+ *
+ * Matching ignores letter case and leading or trailing spaces.
+ *
+ * Import accepts both labels and internal names, so older files still work.
  *
  * @param scoreVariables
  * @param factorNames names of all value and categorical variables

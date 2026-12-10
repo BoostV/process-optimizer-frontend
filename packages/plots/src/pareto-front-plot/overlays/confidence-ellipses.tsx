@@ -8,9 +8,9 @@ type Props = {
   obj2Error: number[]
 }
 
-// Renders sampled 95% confidence ellipses along the front. Recharts
-// <Customized> wraps the return in a <Layer> (an SVG <g>), so we render plain
-// SVG <ellipse> elements positioned in pixel space.
+// Renders sampled 95% confidence ellipses along the front, as plain SVG
+// <ellipse> elements positioned in pixel space (rendered inside the hover
+// overlay's SVG <g>).
 export const ConfidenceEllipses = ({
   ellipseIndices,
   frontYData,

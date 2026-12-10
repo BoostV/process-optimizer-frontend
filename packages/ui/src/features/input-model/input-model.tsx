@@ -99,8 +99,8 @@ export function InputModel(props: InputModelProps) {
                   <TableCell></TableCell>
                   <TableCell>Name</TableCell>
                   <TableCell align="left">Description</TableCell>
-                  <TableCell align="right">minVal</TableCell>
-                  <TableCell align="right">maxVal</TableCell>
+                  <TableCell align="right">Minimum</TableCell>
+                  <TableCell align="right">Maximum</TableCell>
                   <TableCell align="right"></TableCell>
                 </TableRow>
               </TableHead>

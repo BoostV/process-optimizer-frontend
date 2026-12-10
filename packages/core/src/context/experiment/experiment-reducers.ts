@@ -593,10 +593,9 @@ const experimentReducerInner = produce(
             sv.maximize = update.maximize
           }
         })
-        // A rename is display-only and must leave the optimizer request (and
-        // so the evaluation state) untouched. A changed direction changes
-        // what the stored results mean: drop them rather than show them with
-        // the wrong sign until (or in case no) new results arrive.
+        // If a direction changed: recalculate xi and clear the stored results,
+        // since they were computed with the old sign. A rename alone changes
+        // nothing here.
         if (directionChanged) {
           state.optimizerConfig.xi = calculateXi(state)
           state.results = {
@@ -606,6 +605,11 @@ const experimentReducerInner = produce(
             pickled: '',
             expectedMinimum: [],
           }
+          // Force a re-evaluation. The request hash alone does not always
+          // change: with no scored data and no stored model (pickled: ''),
+          // flipping a non-first score leaves data, xi and extras untouched,
+          // and the cleared suggestions would never be regenerated.
+          state.lastEvaluationHash = 'never-calculated'
         }
         break
       }

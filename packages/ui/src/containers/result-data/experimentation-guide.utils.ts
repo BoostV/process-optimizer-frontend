@@ -1,5 +1,8 @@
 import { displayScore } from '@boostv/process-optimizer-frontend-core'
-import { OneDData } from '@boostv/process-optimizer-frontend-plots'
+import {
+  dataAxisDomain,
+  OneDData,
+} from '@boostv/process-optimizer-frontend-plots'
 
 export type PlotEntry = { id: string; plot: string }
 export type ActiveVariable = { type: string; options?: string[] }
@@ -70,27 +73,13 @@ const scoreGroupValues = (plots: (string | OneDData)[]): number[] => {
 }
 
 // The plots in an objective group all measure the same quantity (the predicted
-// score), so the per-factor Y axes and the histogram X axis should share one
-// scale — the way the server-rendered PNG pins them all to e.g. 0-6. Derive that
-// scale from the plot data: largest value across every band bound and histogram
-// point, rounded up, anchored at 0 (so the histogram and the 1D graphs cover the
-// same range). `minMax` keeps a floor (quality uses 5 for its fixed 0-5 scale).
+// score), so the per-factor Y axes and the histogram X axis share one scale,
+// derived from every band bound and histogram point. It follows the data with
+// a little padding (see dataAxisDomain) — no 0 anchor or fixed 0-5 scale, since
+// a score can be maximized or minimized on any scale.
 export const scoreDisplayDomain = (
-  plots: (string | OneDData)[],
-  minMax: number
-): [number, number] => {
-  const finite = scoreGroupValues(plots)
-  const max = finite.length > 0 ? Math.max(...finite) : minMax
-  return [0, Math.max(minMax, Math.ceil(max))]
-}
-
-export const qualityDisplayDomain = (
   plots: (string | OneDData)[]
-): [number, number] => scoreDisplayDomain(plots, 5)
-
-export const costDisplayDomain = (
-  plots: (string | OneDData)[]
-): [number, number] => scoreDisplayDomain(plots, 1)
+): [number, number] => dataAxisDomain(scoreGroupValues(plots)) ?? [0, 1]
 
 export const convertJsonPlotToOneDData = (
   plotJson: string,

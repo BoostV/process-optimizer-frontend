@@ -13,6 +13,7 @@ import {
 } from 'recharts'
 import { useElementSize } from '../use-element-size'
 import { usePlotColors } from '../colors'
+import { axisLabelWidth, axisTicks } from '../axis-domain'
 
 export type OneDData = {
   points: {
@@ -44,6 +45,10 @@ type OneDPlotProps = {
   // so its ticks line up with the bands in the row.
   axisOnly?: boolean
 }
+
+// A little room at the top so a y tick on the domain's upper end keeps its
+// whole label. Shared by every variant so the shared y-axis stays aligned.
+const CHART_MARGIN = { top: 6, right: 0, bottom: 0, left: 0 }
 
 export const OneDPlot = ({
   width,
@@ -96,27 +101,32 @@ export const OneDPlot = ({
     return `x: ${formatValue(label)}${isBest ? ' (best)' : ''}`
   }
 
-  // Calculate Y-axis width based on the maximum absolute Y value to ensure labels fit
+  // Y-axis width from the labels it will show: the pinned domain's ticks, or
+  // else the data's ends. Formatted first, so a minus sign is counted.
+  const yTicks = yDomain ? axisTicks(yDomain, 4) : undefined
   const yAxisWidth = (() => {
+    if (yTicks) {
+      return axisLabelWidth(yTicks.map(formatValue))
+    }
     const allY = points.flatMap(p =>
       Array.isArray(p.y) ? p.y : [p.y]
     ) as number[]
     if (allY.length === 0) {
       return 30
     }
-    const maxAbsVal = Math.max(...allY.map(Math.abs))
-    const formatted = maxAbsVal.toFixed(2)
-    return Math.max(30, formatted.length * 7 + 5)
+    return axisLabelWidth(
+      [Math.min(...allY), Math.max(...allY)].map(formatValue)
+    )
   })()
 
   const [chartAreaRef, size] = useElementSize<HTMLDivElement>()
   const ready = size.width > 0 && size.height > 0
 
-  // Score (histogram) x-axis: show evenly-spaced ticks spanning the domain
-  // (0..max) including both ends, instead of Recharts' default which left only
-  // 2-3 sparse ticks on the narrow score distribution. Cap at 6 ticks, but in
-  // crowded layouts (many factors → narrow plots, e.g. large experiments) drop
-  // the count so the 2-decimal labels don't collide into an illegible smear.
+  // Score (histogram) x-axis: show round ticks across the domain, instead of
+  // Recharts' default which left only 2-3 sparse ticks on the narrow score
+  // distribution. Cap at 6 ticks, but in crowded layouts (many factors →
+  // narrow plots, e.g. large experiments) drop the count so the 2-decimal
+  // labels don't collide into an illegible smear.
   const SCORE_TICK_COUNT = 6
   const scoreXTicks = (() => {
     if (type !== 'score' || !xDomain) {
@@ -131,43 +141,59 @@ export const OneDPlot = ({
     const innerWidth = Math.max(0, size.width - 24)
     const fit = Math.floor(innerWidth / labelPx) + 1
     const count = Math.max(2, Math.min(SCORE_TICK_COUNT, fit))
-    return Array.from(
-      { length: count },
-      (_, i) => xDomain[0] + ((xDomain[1] - xDomain[0]) * i) / (count - 1)
-    )
+    return axisTicks(xDomain, count)
   })()
+  // Round y ticks for a pinned domain (Recharts spaces them oddly otherwise).
+  const yDomainProps = yDomain
+    ? {
+        domain: yDomain,
+        allowDataOverflow: true,
+        ticks: yTicks,
+        interval: 0 as const,
+      }
+    : {}
+
+  // The shared axis is exactly as wide as its y-axis (plus the axis line), so
+  // no empty plot area sits between it and the first plot.
+  const axisOnlyWidth = yAxisWidth + 2
 
   return (
-    <div ref={chartAreaRef} style={{ width, maxWidth, height }}>
+    <div
+      ref={chartAreaRef}
+      style={{ width: axisOnly ? axisOnlyWidth : width, maxWidth, height }}
+    >
       {ready &&
         (axisOnly ? (
-          // Shared y-axis: only the axis, no data area. The blank x-axis tick
-          // labels reserve the same bottom space as the data plots so the y
-          // ticks align with them; the domain pins it to the row's scale.
+          // Shared y-axis: only the axis, no data area. The x-axis is kept but
+          // invisible (no line, tick marks or labels): it only reserves the same
+          // bottom space as the data plots so the y ticks align with them; the
+          // domain pins it to the row's scale.
           <AreaChart
             width={size.width}
             height={size.height}
-            margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+            margin={CHART_MARGIN}
             data={points}
           >
             <XAxis
               dataKey="x"
               tick={{ fontSize: 10 }}
               tickFormatter={() => ''}
+              axisLine={false}
+              tickLine={false}
             />
             <YAxis
               dataKey="y"
               width={yAxisWidth}
               tick={{ fontSize: 10 }}
               tickFormatter={formatValue}
-              {...(yDomain ? { domain: yDomain, allowDataOverflow: true } : {})}
+              {...yDomainProps}
             />
           </AreaChart>
         ) : type === 'options' ? (
           <BarChart
             width={size.width}
             height={size.height}
-            margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+            margin={CHART_MARGIN}
             data={points}
           >
             <XAxis
@@ -181,7 +207,7 @@ export const OneDPlot = ({
               tick={{ fontSize: 10 }}
               tickFormatter={formatValue}
               hide={hideYAxis}
-              {...(yDomain ? { domain: yDomain, allowDataOverflow: true } : {})}
+              {...yDomainProps}
             />
             <Tooltip
               formatter={formatTooltip}
@@ -211,7 +237,7 @@ export const OneDPlot = ({
           <AreaChart
             width={size.width}
             height={size.height}
-            margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+            margin={CHART_MARGIN}
             data={points}
           >
             <XAxis
@@ -229,7 +255,7 @@ export const OneDPlot = ({
                 ? {
                     ticks: scoreXTicks,
                     interval: 0 as const,
-                    // Inset the axis so the 0 and max labels (centered on the
+                    // Inset the axis so the edge labels (centered on the
                     // edge ticks) aren't clipped by the chart bounds.
                     padding: { left: 10, right: 14 },
                   }
@@ -241,7 +267,7 @@ export const OneDPlot = ({
               tick={{ fontSize: 10 }}
               tickFormatter={formatValue}
               hide={type === 'score' || hideYAxis}
-              {...(yDomain ? { domain: yDomain, allowDataOverflow: true } : {})}
+              {...yDomainProps}
             />
             {type !== 'score' && (
               <Tooltip

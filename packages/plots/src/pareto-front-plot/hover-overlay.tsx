@@ -45,9 +45,9 @@ type Props = {
   observedPoints: ObservedPoint[]
 }
 
-// A single <Customized> SVG overlay that both captures pointer interaction
-// (via a transparent rect over the plot area) and renders the hover marks
-// (vertical guide, snapped dot, label, optional confidence ellipse). All
+// A single SVG overlay, rendered inside the chart, that both captures pointer
+// interaction (via a transparent rect over the plot area) and renders the hover
+// marks (vertical guide, snapped dot, label, optional confidence ellipse). All
 // positioning goes through the shared useDataToPixel hook (Recharts v3
 // usePlotArea) — no querySelector, no Recharts-internal class lookups, no
 // imperative DOM mutation.

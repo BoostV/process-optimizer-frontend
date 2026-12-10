@@ -61,7 +61,7 @@ export const SingleDataPoint = ({
   const SHARED_AXIS_FACTOR_THRESHOLD = 6
   const isCrowded = variableHeaders.length >= SHARED_AXIS_FACTOR_THRESHOLD
   // The row's shared y-domain, taken from any band (non-score) plot — they are
-  // all pinned to the same domain upstream (quality/costDisplayDomain).
+  // all pinned to the same domain upstream (scoreDisplayDomain).
   const rowSharedYDomain = (
     row: SingleDataPointRow
   ): [number, number] | undefined => {
@@ -119,7 +119,10 @@ export const SingleDataPoint = ({
             >
               {/* Shared y-axis drawn once for the whole row (crowded rows only). */}
               {useSharedAxis && sharedYDomain && (
-                <Box className={classes.cell} key="shared-y-axis">
+                <Box
+                  className={cx(classes.cell, classes.sharedAxisCell)}
+                  key="shared-y-axis"
+                >
                   <Box
                     sx={{
                       mt: 1,
@@ -135,7 +138,6 @@ export const SingleDataPoint = ({
                         yDomain: sharedYDomain,
                       }}
                       axisOnly
-                      width={64}
                       height={'140px'}
                     />
                   </Box>
@@ -194,7 +196,10 @@ export const SingleDataPoint = ({
                 })}
               {/* Keep the label row aligned with the plots under the shared axis. */}
               {useSharedAxis && (
-                <Box className={classes.cell} key="shared-y-axis-label" />
+                <Box
+                  className={cx(classes.cell, classes.sharedAxisCell)}
+                  key="shared-y-axis-label"
+                />
               )}
               {/* Under each plot, on one line: "factor = value" (bold title labels
                 the x-axis; value is the reference-line setting). Columns are the
