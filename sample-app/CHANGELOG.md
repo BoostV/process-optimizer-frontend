@@ -1,5 +1,14 @@
 # @process-optimizer-frontend/sample-app
 
+## 3.0.7
+
+### Patch Changes
+
+- Updated dependencies [29d54e3]
+  - @boostv/process-optimizer-frontend-core@2.18.1
+  - @boostv/process-optimizer-frontend-plots@3.2.0
+  - @boostv/process-optimizer-frontend-ui@3.4.0
+
 ## 3.0.6
 
 ### Patch Changes
