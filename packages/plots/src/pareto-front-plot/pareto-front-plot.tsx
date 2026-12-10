@@ -1,7 +1,6 @@
 import { ReactNode, useState } from 'react'
 import {
   Area,
-  Customized,
   Scatter,
   XAxis,
   YAxis,
@@ -9,6 +8,7 @@ import {
   Line,
   ReferenceLine,
   ZIndexLayer,
+  DefaultZIndexes,
 } from 'recharts'
 import { alpha, darken } from '@mui/material/styles'
 import {
@@ -262,15 +262,15 @@ export default function ParetoFrontPlot({
                 position: 'insideLeft',
               }}
             />
-            {/* Uncertainty band — always shown */}
-            <Customized
-              component={() => (
-                <QualityUncertaintyBand
-                  xLowerBoundData={xLowerBoundData}
-                  xUpperBoundData={xUpperBoundData}
-                />
-              )}
-            />
+            {/* Quality uncertainty band — always shown. Rendered directly (Recharts
+                <Customized> is deprecated) on a layer just below Areas, so it
+                stays under the cost band, the front line and the points. */}
+            <ZIndexLayer zIndex={DefaultZIndexes.area - 1}>
+              <QualityUncertaintyBand
+                xLowerBoundData={xLowerBoundData}
+                xUpperBoundData={xUpperBoundData}
+              />
+            </ZIndexLayer>
             {/* Cost band is painted on top of the quality band, so it must be
                 translucent or it hides the quality band wherever cost is wider
                 (which swaps along the front — z-order alone can't fix it). Its
@@ -393,8 +393,8 @@ export default function ParetoFrontPlot({
             />
             {/*
             Render the hover overlay on a high zIndex layer so its transparent
-            interaction rect sits ON TOP of the data series. A plain <Customized>
-            renders at z≈0 — behind the uncertainty Area (z 100), Line (400) and
+            interaction rect sits ON TOP of the data series. Content outside a
+            layer renders at z≈0 — behind the uncertainty Area (z 100), Line (400) and
             its dots/Scatter (600) — so those painted series swallowed pointer
             events and hover only activated in the empty space above the front.
             The layer is also ABOVE the point-indicator labels (Recharts label

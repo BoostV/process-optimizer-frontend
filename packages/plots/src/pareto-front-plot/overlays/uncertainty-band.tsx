@@ -8,7 +8,7 @@ type Props = {
 }
 
 // Smooth filled band for the quality-axis uncertainty. Drawn as a closed
-// SVG <path> via Customized so we can use cubic Bezier interpolation
+// SVG <path> inside the chart so we can use cubic Bezier interpolation
 // between adjacent front points — softer than Recharts' polyline join.
 export const QualityUncertaintyBand = ({
   xLowerBoundData,
