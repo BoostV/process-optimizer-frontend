@@ -13,7 +13,7 @@ import {
 } from 'recharts'
 import { useElementSize } from '../use-element-size'
 import { usePlotColors } from '../colors'
-import { axisTicks } from '../axis-domain'
+import { axisLabelWidth, axisTicks } from '../axis-domain'
 
 export type OneDData = {
   points: {
@@ -101,26 +101,32 @@ export const OneDPlot = ({
     return `x: ${formatValue(label)}${isBest ? ' (best)' : ''}`
   }
 
-  // Calculate Y-axis width based on the maximum absolute Y value to ensure labels fit
+  // Y-axis width from the labels it will show: the pinned domain's ticks, or
+  // else the data's ends. Formatted first, so a minus sign is counted.
+  const yTicks = yDomain ? axisTicks(yDomain, 4) : undefined
   const yAxisWidth = (() => {
+    if (yTicks) {
+      return axisLabelWidth(yTicks.map(formatValue))
+    }
     const allY = points.flatMap(p =>
       Array.isArray(p.y) ? p.y : [p.y]
     ) as number[]
     if (allY.length === 0) {
       return 30
     }
-    const maxAbsVal = Math.max(...allY.map(Math.abs))
-    const formatted = maxAbsVal.toFixed(2)
-    return Math.max(30, formatted.length * 7 + 5)
+    return axisLabelWidth(
+      [Math.min(...allY), Math.max(...allY)].map(formatValue)
+    )
   })()
 
   const [chartAreaRef, size] = useElementSize<HTMLDivElement>()
   const ready = size.width > 0 && size.height > 0
 
   // Score (histogram) x-axis: show round ticks across the domain, instead of
-  // Recharts' default which left only 2-3 sparse ticks on the narrow score distribution. Cap at 6 ticks, but in
-  // crowded layouts (many factors → narrow plots, e.g. large experiments) drop
-  // the count so the 2-decimal labels don't collide into an illegible smear.
+  // Recharts' default which left only 2-3 sparse ticks on the narrow score
+  // distribution. Cap at 6 ticks, but in crowded layouts (many factors →
+  // narrow plots, e.g. large experiments) drop the count so the 2-decimal
+  // labels don't collide into an illegible smear.
   const SCORE_TICK_COUNT = 6
   const scoreXTicks = (() => {
     if (type !== 'score' || !xDomain) {
@@ -142,7 +148,7 @@ export const OneDPlot = ({
     ? {
         domain: yDomain,
         allowDataOverflow: true,
-        ticks: axisTicks(yDomain, 4),
+        ticks: yTicks,
         interval: 0 as const,
       }
     : {}

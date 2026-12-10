@@ -81,3 +81,11 @@ export const axisTicks = ([lo, hi]: [number, number], count = 5): number[] => {
     )
   return best ?? [lo]
 }
+
+// Width of a y-axis that fits the widest of the labels it will show, at the
+// 10px tick font: about 7px per character plus room for the tick mark. Works
+// on the formatted labels, so a minus sign counts.
+export const axisLabelWidth = (labels: string[]): number => {
+  const longest = Math.max(0, ...labels.map(label => label.length))
+  return Math.max(30, longest * 7 + 5)
+}

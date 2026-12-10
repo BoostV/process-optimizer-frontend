@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { axisTicks, dataAxisDomain } from './axis-domain'
+import { axisLabelWidth, axisTicks, dataAxisDomain } from './axis-domain'
 
 describe('dataAxisDomain', () => {
   it('follows the data with 5% padding, rounded outward to a clean step', () => {
@@ -32,5 +32,15 @@ describe('axisTicks', () => {
 
   it('returns the single value for an empty domain', () => {
     expect(axisTicks([3, 3])).toEqual([3])
+  })
+})
+
+describe('axisLabelWidth', () => {
+  it('fits the widest label, counting a minus sign', () => {
+    expect(axisLabelWidth(['-3.00', '-2.00', '-1.00'])).toBe(40)
+  })
+
+  it('keeps a minimum width for short labels', () => {
+    expect(axisLabelWidth(['1', '2'])).toBe(30)
   })
 })
