@@ -18,6 +18,13 @@ export const useStyles = makeStyles()(() => ({
       zIndex: 10,
     },
   },
+  // The shared y-axis column (axis and the empty label cell under it): as
+  // narrow as the axis, with no right padding, so it sits close to the first
+  // plot.
+  sharedAxisCell: {
+    minWidth: 0,
+    paddingRight: 0,
+  },
   // The "factor = value" labels under each plot. Left-aligned (overriding the
   // shared `cell` centering) so they sit under the plot's left edge and read as
   // following the plots rather than floating centered above them.

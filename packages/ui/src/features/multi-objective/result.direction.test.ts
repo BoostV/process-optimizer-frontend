@@ -26,18 +26,18 @@ describe('flipScores', () => {
 })
 
 describe('objectivePlotData', () => {
-  it('default quality: flipped to display units, quality scale and colour', () => {
+  it('default quality: flipped to display units, shared scale and quality colour', () => {
     const [b, h] = objectivePlotData([band, histogram], {
       name: 'quality',
       maximize: true,
     }) as OneDData[]
     expect(b?.points[0]?.y).toEqual([1, 3])
-    expect(b).toMatchObject({ objective: 'quality', yDomain: [0, 5] })
+    expect(b).toMatchObject({ objective: 'quality', yDomain: [0.75, 4.25] })
     expect(h?.points[0]?.x).toBe(2)
-    expect(h).toMatchObject({ objective: 'quality', xDomain: [0, 5] })
+    expect(h).toMatchObject({ objective: 'quality', xDomain: [0.75, 4.25] })
   })
 
-  it('default cost: not flipped, cost scale and colour', () => {
+  it('default cost: not flipped, shared scale and cost colour', () => {
     const costBand: OneDData = {
       type: 'numeric',
       points: [{ x: 0, y: [2, 7] }],
@@ -47,7 +47,7 @@ describe('objectivePlotData', () => {
       maximize: false,
     }) as OneDData[]
     expect(b?.points[0]?.y).toEqual([2, 7])
-    expect(b).toMatchObject({ objective: 'cost', yDomain: [0, 7] })
+    expect(b).toMatchObject({ objective: 'cost', yDomain: [1.5, 7.5] })
   })
 
   it('a minimized first score is not flipped', () => {

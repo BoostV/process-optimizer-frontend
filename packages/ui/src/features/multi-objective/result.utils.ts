@@ -4,9 +4,8 @@ import {
 } from '@boostv/process-optimizer-frontend-core'
 import { OneDData } from '@boostv/process-optimizer-frontend-plots'
 import {
-  costDisplayDomain,
   flipScores,
-  qualityDisplayDomain,
+  scoreDisplayDomain,
 } from '../../containers/result-data/experimentation-guide.utils'
 
 export const matchFrontIndex = (
@@ -52,12 +51,12 @@ type ObjectiveScore = Pick<ScoreVariableType, 'name' | 'maximize'>
 // - If the score is maximized, flip the sign of the plot values back.
 //   (The optimizer only minimizes, so maximized scores are sent negated
 //   and come back negated.)
-// - Give all of the score's plots the same scale, so the factor plots
-//   and the histogram line up.
+// - Give all of the score's plots the same scale, following their data,
+//   so the factor plots and the histogram line up.
 // - Tag each plot with the score name, so it gets that score's colour.
 //
-// Scale and colour depend on which score it is (quality or cost),
-// not on its direction or label.
+// Colour depends on which score it is (quality or cost), not on its
+// direction or label.
 export const objectivePlotData = (
   plots: (string | OneDData)[],
   score: ObjectiveScore | undefined
@@ -68,10 +67,7 @@ export const objectivePlotData = (
   const displayPlots = score.maximize
     ? plots.map(p => (typeof p === 'string' ? p : flipScores(p)))
     : plots
-  const domain =
-    score.name === 'quality'
-      ? qualityDisplayDomain(displayPlots)
-      : costDisplayDomain(displayPlots)
+  const domain = scoreDisplayDomain(displayPlots)
   return displayPlots.map(p => {
     if (typeof p === 'string') {
       return p

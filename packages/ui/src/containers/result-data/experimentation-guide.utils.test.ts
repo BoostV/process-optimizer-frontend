@@ -4,7 +4,7 @@ import {
   flipQualityScores,
   groupSinglePlots,
   parsePlotJson,
-  qualityDisplayDomain,
+  scoreDisplayDomain,
   type PlotEntry,
   type ActiveVariable,
 } from './experimentation-guide.utils'
@@ -271,9 +271,9 @@ describe('flipQualityScores', () => {
   })
 })
 
-describe('qualityDisplayDomain', () => {
-  it('spans the largest band bound and histogram point, rounded up', () => {
-    const domain = qualityDisplayDomain([
+describe('scoreDisplayDomain', () => {
+  it('follows the band bounds and histogram points, padded and rounded', () => {
+    const domain = scoreDisplayDomain([
       { type: 'numeric', points: [{ x: 100, y: [2.76, 5.88] }] },
       { type: 'numeric', points: [{ x: 90, y: [2.0, 5.99] }] },
       {
@@ -284,26 +284,20 @@ describe('qualityDisplayDomain', () => {
         ],
       },
     ])
-    expect(domain).toEqual([0, 6])
-  })
-
-  it('keeps a 0-5 floor when all values are small', () => {
-    expect(
-      qualityDisplayDomain([{ type: 'numeric', points: [{ x: 1, y: [1, 2] }] }])
-    ).toEqual([0, 5])
+    expect(domain).toEqual([1.75, 6.25])
   })
 
   it('ignores png strings and non-numeric points', () => {
     expect(
-      qualityDisplayDomain([
+      scoreDisplayDomain([
         'iVBORw0KGgoAAAANSUhEUg',
         { type: 'options', points: [{ x: 'A', y: [3, 7] }] },
       ])
-    ).toEqual([0, 7])
+    ).toEqual([2.75, 7.25])
   })
 
-  it('falls back to 0-5 for an empty group', () => {
-    expect(qualityDisplayDomain([])).toEqual([0, 5])
+  it('falls back to 0-1 for an empty group', () => {
+    expect(scoreDisplayDomain([])).toEqual([0, 1])
   })
 })
 
